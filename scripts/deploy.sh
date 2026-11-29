@@ -7,14 +7,14 @@ echo "Iniciando despliegue en staging..."
 
 mkdir -p staging/backup
 
-# Respaldar la version actual antes del despliegue
+# Respaldar la version activa
 if [ -f "staging/$JAR" ]; then
     cp "staging/$JAR" "staging/backup/$JAR"
     echo "Version anterior respaldada."
 fi
 
-# Desplegar la nueva version
-cp "target/$JAR" "staging/$JAR"
+# Desplegar la version 2
+cp "staging/nueva-version/$JAR" "staging/$JAR"
 
-echo "Artefacto desplegado correctamente."
-ls -l staging/
+echo "Nueva version desplegada correctamente."
+java -cp "staging/$JAR" cl.iplacex.App
