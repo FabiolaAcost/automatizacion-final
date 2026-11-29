@@ -107,15 +107,23 @@ Los cambios se registran mediante Conventional Commits y se integran utilizando 
 
 ## 9. Evidencias
 
-Las evidencias de ejecución se encuentran en GitHub Actions y en el informe del examen.
+### Pruebas automatizadas
 
-Incluyen:
+Ejecución exitosa de las pruebas unitarias y de integración mediante JUnit 5.
 
-- Compilación y pruebas automatizadas exitosas.
-- Pipeline CI ejecutado correctamente.
-- Despliegue de la versión 2 en staging.
-- Ejecución del rollback automático.
-- Recuperación de la versión 1 estable.
+![Pruebas automatizadas](docs/evidencias/pruebas-automatizadas.png)
+
+### Pipeline de integración continua (CI)
+
+Ejecución exitosa del pipeline de compilación y pruebas automatizadas en GitHub Actions.
+
+![Pipeline CI](docs/evidencias/pipeline-ci.png)
+
+### Pipeline de despliegue y rollback (CD)
+
+Despliegue de la versión 2 en staging y recuperación automática de la versión 1 mediante rollback.
+
+![Despliegue y rollback](docs/evidencias/pipeline-deploy-rollback.png)
 
 ## 10. Repositorio
 
