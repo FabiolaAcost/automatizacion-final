@@ -1,0 +1,59 @@
+name: Despliegue en Staging
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+jobs:
+  deployment:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Compilar y empaquetar
+        run: mvn clean package
+
+      - name: Ejecutar pruebas de aceptacion
+        run: mvn -Dtest=InventarioAceptacionTest test
+
+      - name: Preparar version estable
+        run: bash scripts/preparar-staging.sh
+
+      - name: Preparar nueva version
+        run: bash scripts/crear-version-prueba.sh
+
+      - name: Desplegar en staging
+        run: bash scripts/deploy.sh
+
+      - name: Verificar aplicacion desplegada
+        run: |
+          SALIDA=$(java -cp staging/automatizacion-final-1.0-SNAPSHOT.jar cl.iplacex.App)
+          echo "$SALIDA"
+          echo "$SALIDA" | grep -q "Inventario VERSION 2"
+
+      - name: Simular fallo de despliegue
+        id: validar_despliegue
+        continue-on-error: true
+        run: bash scripts/simular-fallo.sh
+
+      - name: Ejecutar rollback automatico
+        if: steps.validar_despliegue.outcome == 'failure'
+        run: bash scripts/rollback.sh
+
+      - name: Verificar recuperacion de version estable
+        if: steps.validar_despliegue.outcome == 'failure'
+        run: |
+          SALIDA=$(java -cp staging/automatizacion-final-1.0-SNAPSHOT.jar cl.iplacex.App)
+          echo "$SALIDA"
+          echo "$SALIDA" | grep -q "Inventario iniciado correctamente"
+          echo "Version 1 restaurada correctamente."
